@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>BTC Signal AI — Paper Test</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#253954;--muted:#91a4bd;--text:#edf4ff;--green:#32d49a;--red:#ff6b78;--blue:#69a8ff;--amber:#f5c66b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1728,#07101c 55%);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);padding:22px 14px 40px}
+main{max-width:1100px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#235c9d,#10213b);display:grid;place-items:center;font-size:23px;border:1px solid #4778ad}
+h1{font-size:21px;margin:0;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+.pill{border:1px solid #2c4867;background:#10243a;color:#a9cfff;padding:7px 11px;border-radius:999px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.card{background:linear-gradient(180deg,var(--panel),#0e1a2b);border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0;box-shadow:0 10px 28px #0002}
+.k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}.v{font-size:25px;font-weight:750;margin-top:8px;letter-spacing:-.5px}.small{font-size:12px;color:var(--muted);margin-top:5px}
+.mainrow{display:grid;grid-template-columns:1.55fr 1fr;gap:12px;margin-bottom:12px}
+.signal{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 8px}
+.signal strong{font-size:29px;letter-spacing:.3px}.higher{color:var(--green)}.lower{color:var(--red)}.neutral{color:var(--amber)}
+button{border:1px solid #365273;background:#193452;color:var(--text);padding:10px 13px;border-radius:10px;font-weight:650;cursor:pointer}
+button.primary{background:#1766b4;border-color:#3989d8}button.ghost{background:#122239}button.danger{background:#3a1c2a;border-color:#743244}
+button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chartwrap{height:245px;margin-top:10px}.chartwrap canvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0b1728;border:1px solid #20344e;padding:10px;border-radius:11px}.metric b{display:block;font-size:18px;margin-top:4px}
+.note{font-size:12px;line-height:1.5;color:var(--muted)}.warning{border-left:3px solid var(--amber);padding:10px 12px;background:#2a2418;border-radius:8px;color:#f5dfb1;font-size:12px;line-height:1.5;margin-top:12px}
+.tablewrap{overflow:auto;max-height:340px}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #20334b}th{color:var(--muted);font-weight:600;position:sticky;top:0;background:#101d30}
+.footer{margin-top:14px;color:#71849d;font-size:11px;line-height:1.55}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.led{width:8px;height:8px;border-radius:50%;background:var(--amber)}.led.ok{background:var(--green)}.led.bad{background:var(--red)}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.mainrow{grid-template-columns:1fr}.v{font-size:22px}.chartwrap{height:210px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand"><div class="logo">₿</div><div><h1>BTC SIGNAL AI</h1><div class="sub">Dashboard di test · BTC/USD · candele 5 minuti</div></div></div>
+    <div class="pill">PAPER TRADING · SOLO SIMULAZIONE</div>
+  </div>
+
+  <div class="grid">
+    <section class="card"><div class="k">Prezzo BTC/USD</div><div class="v" id="price">—</div><div class="small" id="priceTime">In attesa dei dati</div></section>
+    <section class="card"><div class="k">Segnali verificati</div><div class="v" id="total">0</div><div class="small">Obiettivo iniziale: 300</div></section>
+    <section class="card"><div class="k">Accuratezza direzionale</div><div class="v" id="accuracy">—</div><div class="small" id="wl">0 vittorie · 0 sconfitte</div></section>
+    <section class="card"><div class="k">Segnale in attesa</div><div class="v" id="pending">—</div><div class="small" id="pendingInfo">In attesa della prima analisi</div></section>
+  </div>
+
+  <div class="mainrow">
+    <section class="card">
+      <div class="k">Grafico BTC/USD · ultime candele chiuse</div>
+      <div class="chartwrap"><canvas id="chart"></canvas></div>
+      <div class="legend"><span><i class="dot" style="background:#69a8ff"></i>Prezzo</span><span><i class="dot" style="background:#32d49a"></i>EMA 9</span><span><i class="dot" style="background:#f5c66b"></i>EMA 21</span></div>
+      <div class="small" id="marketStatus"><span class="led"></span> Connessione non ancora verificata</div>
+      <div class="actions">
+        <button class="primary" id="refresh">Aggiorna dati</button>
+        <button class="ghost" id="pause">Pausa aggiornamento</button>
+        <button class="ghost" id="csv">Esporta CSV</button>
+      </div>
+    </section>
+    <section class="card">
+      <div class="k">Analisi tecnica</div>
+      <div class="signal"><strong class="neutral" id="signal">ATTENDI</strong><span class="pill" id="confidence">Regole base</span></div>
+      <div class="small" id="reason">Il sistema attende una candela chiusa e dati sufficienti.</div>
+      <div class="metrics">
+        <div class="metric"><span class="k">RSI 14</span><b id="rsi">—</b></div>
+        <div class="metric"><span class="k">EMA 9</span><b id="ema9">—</b></div>
+        <div class="metric"><span class="k">EMA 21</span><b id="ema21">—</b></div>
+        <div class="metric"><span class="k">MACD hist.</span><b id="macd">—</b></div>
+        <div class="metric"><span class="k">Volume</span><b id="volume">—</b></div>
+        <div class="metric"><span class="k">Candela</span><b id="candle">5 min</b></div>
+      </div>
+      <div class="warning">Un segnale è una previsione sperimentale, non una raccomandazione. Nessun ordine viene inviato. Il prezzo Coinbase BTC/USD non coincide con il prezzo OTC di Pocket Option.</div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:12px">
+    <div class="top" style="margin-bottom:8px"><div><div class="k">Registro di verifica in avanti</div><div class="small">Ogni segnale viene valutato sulla candela successiva da 5 minuti. I dati restano su questo browser.</div></div><button class="danger" id="clear">Azzera registro</button></div>
+    <div class="grid" style="grid-template-columns:repeat(4,1fr);margin:12px 0">
+      <div class="metric"><span class="k">Vittorie</span><b class="higher" id="wins">0</b></div>
+      <div class="metric"><span class="k">Sconfitte</span><b class="lower" id="losses">0</b></div>
+      <div class="metric"><span class="k">Pareggi</span><b id="ties">0</b></div>
+      <div class="metric"><span class="k">Progresso test</span><b id="progress">0 / 300</b></div>
+    </div>
+    <div class="tablewrap"><table><thead><tr><th>Ora segnale</th><th>Direzione</th><th>Prezzo ingresso</th><th>Prezzo dopo 5m</th><th>Esito</th></tr></thead><tbody id="rows"><tr><td colspan="5" class="small">Nessun segnale verificato. Il test inizierà dopo il primo segnale valido.</td></tr></tbody></table></div>
+  </section>
+  <div class="footer">Fonte dati: endpoint pubblico Coinbase Exchange (BTC-USD, candele da 300 secondi). Indicatori: EMA 9/21, RSI 14, MACD 12/26/9 e filtro volume. Il sistema usa solo candele chiuse. Accuratezza passata non predice risultati futuri. Non considera spread, commissioni, slippage, tasse o differenze tra exchange. L'archivio è locale al dispositivo e non si sincronizza automaticamente tra iPhone e computer.</div>
+</main>
+<script>
+const API='https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=300&limit=300';
+const KEY='btc_signal_ai_v1';
+let paused=false,timer=null,candles=[],lastSignal=null;
+let store=loadStore();
+function loadStore(){try{return JSON.parse(localStorage.getItem(KEY))||{records:[],pending:null,startedAt:null}}catch(e){return {records:[],pending:null,startedAt:null}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(store));renderStats()}
+function fmt(n,d=2){return Number(n).toLocaleString('it-IT',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function time(ts){return new Date(ts*1000).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}
+function ema(values,period){const k=2/(period+1),out=[];let prev=values[0];out.push(prev);for(let i=1;i<values.length;i++){prev=values[i]*k+prev*(1-k);out.push(prev)}return out}
+function rsi(values,period=14){let gains=0,losses=0;for(let i=1;i<=period;i++){let d=values[i]-values[i-1];if(d>0)gains+=d;else losses-=d}let ag=gains/period,al=losses/period;for(let i=period+1;i<values.length;i++){let d=values[i]-values[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period}if(al===0)return 100;return 100-100/(1+ag/al)}
+function indicators(cs){const closes=cs.map(x=>x.close),vols=cs.map(x=>x.volume),e9=ema(closes,9),e21=ema(closes,21),m12=ema(closes,12),m26=ema(closes,26),mac=m12.map((v,i)=>v-m26[i]),sig=ema(mac,9),hist=mac.map((v,i)=>v-sig[i]);const r=rsi(closes);const avgVol=vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20;return {e9:e9.at(-1),e21:e21.at(-1),rsi:r,macd:hist.at(-1),vol:vols.at(-1),avgVol}}
+function decide(ind){const up=ind.e9>ind.e21&&ind.macd>0&&ind.rsi>=52&&ind.rsi<=69&&ind.vol>=ind.avgVol*.8;const down=ind.e9<ind.e21&&ind.macd<0&&ind.rsi<=48&&ind.rsi>=31&&ind.vol>=ind.avgVol*.8;if(up)return {dir:'HIGHER',why:'EMA 9 sopra EMA 21, MACD positivo, RSI in fascia rialzista e volume sufficiente.'};if(down)return {dir:'LOWER',why:'EMA 9 sotto EMA 21, MACD negativo, RSI in fascia ribassista e volume sufficiente.'};return {dir:'NO TRADE',why:'Le condizioni non sono abbastanza concordi: nessuna operazione simulata.'}}
+async function fetchData(){const r=await fetch(API,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const raw=await r.json();const now=Math.floor(Date.now()/1000);return raw.map(a=>({time:a[0],low:+a[1],high:+a[2],open:+a[3],close:+a[4],volume:+a[5]})).filter(c=>c.time+300<=now).sort((a,b)=>a.time-b.time)}
+async function update(){const status=document.getElementById('marketStatus');try{candles=await fetchData();if(candles.length<60)throw new Error('Dati insufficienti');const last=candles.at(-1),ind=indicators(candles),sig=decide(ind);document.getElementById('price').textContent='$'+fmt(last.close,2);document.getElementById('priceTime').textContent='Ultima candela chiusa: '+time(last.time)+' · UTC locale';document.getElementById('rsi').textContent=fmt(ind.rsi,1);document.getElementById('ema9').textContent=fmt(ind.e9,1);document.getElementById('ema21').textContent=fmt(ind.e21,1);document.getElementById('macd').textContent=fmt(ind.macd,3);document.getElementById('volume').textContent=fmt(ind.vol,3);document.getElementById('signal').textContent=sig.dir;document.getElementById('signal').className=sig.dir==='HIGHER'?'higher':sig.dir==='LOWER'?'lower':'neutral';document.getElementById('reason').textContent=sig.why;document.getElementById('confidence').textContent='Regole tecniche · non AI';drawChart(candles.slice(-80));processForward(last,sig);status.innerHTML='<span class="led ok"></span> Dati aggiornati · Coinbase Exchange · '+new Date().toLocaleTimeString('it-IT');renderPending();}catch(e){status.innerHTML='<span class="led bad"></span> Dati non disponibili: '+e.message+' · riprova tra poco';}}
+function processForward(last,sig){
+  if(!store.startedAt)store.startedAt=Date.now();
+  if(store.pending&&last.time>store.pending.time){
+    const p=store.pending;
+    if(last.time===p.time+300){const delta=last.close-p.entry;const outcome=Math.abs(delta)<0.0000001?'PAREGGIO':((p.dir==='HIGHER'&&delta>0)||(p.dir==='LOWER'&&delta<0))?'VINTA':'PERSA';store.records.unshift({time:p.time,dir:p.dir,entry:p.entry,exit:last.close,outcome,delta,settledAt:last.time});}
+    store.pending=null;
+  }
+  if(sig.dir!=='NO TRADE'&&(!store.pending||store.pending.time!==last.time)){store.pending={time:last.time,dir:sig.dir,entry:last.close};}
+  save();
+}
+function renderPending(){const p=store.pending;document.getElementById('pending').textContent=p?p.dir:'—';document.getElementById('pending').className='v '+(p?(p.dir==='HIGHER'?'higher':'lower'):'');document.getElementById('pendingInfo').textContent=p?'Ingresso $'+fmt(p.entry,2)+' · esito alla prossima chiusura':'Nessun segnale in attesa';}
+function renderStats(){const a=store.records,w=a.filter(x=>x.outcome==='VINTA').length,l=a.filter(x=>x.outcome==='PERSA').length,t=a.filter(x=>x.outcome==='PAREGGIO').length,n=w+l+t;document.getElementById('total').textContent=n;document.getElementById('accuracy').textContent=n?fmt(w/n*100,1)+'%':'—';document.getElementById('wl').textContent=w+' vittorie · '+l+' sconfitte';document.getElementById('wins').textContent=w;document.getElementById('losses').textContent=l;document.getElementById('ties').textContent=t;document.getElementById('progress').textContent=n+' / 300';const body=document.getElementById('rows');body.innerHTML='';if(!a.length){body.innerHTML='<tr><td colspan="5" class="small">Nessun segnale verificato. Il test inizierà dopo il primo segnale valido.</td></tr>';return}a.slice(0,100).forEach(x=>{const tr=document.createElement('tr');const cls=x.outcome==='VINTA'?'higher':x.outcome==='PERSA'?'lower':'';[time(x.time),x.dir,'$'+fmt(x.entry,2),'$'+fmt(x.exit,2),x.outcome].forEach((v,i)=>{const td=document.createElement('td');td.textContent=v;if(i===4)td.className=cls;tr.appendChild(td)});body.appendChild(tr)})}
+function drawChart(cs){const c=document.getElementById('chart'),ctx=c.getContext('2d'),rect=c.getBoundingClientRect(),dpr=window.devicePixelRatio||1;c.width=rect.width*dpr;c.height=rect.height*dpr;ctx.scale(dpr,dpr);const W=rect.width,H=rect.height,pad=12,cl=cs.map(x=>x.close),lo=Math.min(...cl),hi=Math.max(...cl),range=hi-lo||1;function y(v){return H-pad-(v-lo)/range*(H-2*pad)}ctx.clearRect(0,0,W,H);ctx.strokeStyle='#20344e';ctx.lineWidth=1;for(let j=0;j<4;j++){let yy=pad+j*(H-2*pad)/3;ctx.beginPath();ctx.moveTo(pad,yy);ctx.lineTo(W-pad,yy);ctx.stroke()}const e9=ema(cl,9),e21=ema(cl,21);function line(vals,color,width){ctx.beginPath();vals.forEach((v,i)=>{let x=pad+i*(W-2*pad)/(vals.length-1);if(i===0)ctx.moveTo(x,y(v));else ctx.lineTo(x,y(v))});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}line(cl,'#69a8ff',2);line(e9,'#32d49a',1.5);line(e21,'#f5c66b',1.5)}
+document.getElementById('refresh').onclick=update;
+document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'Riprendi aggiornamento':'Pausa aggiornamento';if(!paused)update()};
+document.getElementById('csv').onclick=()=>{const rows=[['timestamp_locale','direzione','prezzo_ingresso','prezzo_uscita','esito','variazione'],...store.records.map(x=>[new Date(x.time*1000).toISOString(),x.dir,x.entry,x.exit,x.outcome,x.delta])];const csv=rows.map(r=>r.join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='btc-signal-ai-registro.csv';a.click();URL.revokeObjectURL(url)};
+document.getElementById('clear').onclick=()=>{if(confirm('Vuoi cancellare tutti i segnali registrati su questo dispositivo?')){store={records:[],pending:null,startedAt:null};save();renderPending()}};
+renderStats();renderPending();update();timer=setInterval(()=>{if(!paused)update()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!paused)update()});window.addEventListener('resize',()=>{if(candles.length)drawChart(candles.slice(-80))});
+</script>
+</body>
+</html>
